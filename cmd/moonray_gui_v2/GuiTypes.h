@@ -8,6 +8,9 @@
 #include <scene_rdl2/common/fb_util/FbTypes.h>
 
 #include <GLFW/glfw3.h>
+#ifndef GL_CLAMP_TO_EDGE
+#define GL_CLAMP_TO_EDGE 0x812F // OpenGL 1.2: Windows' GL/gl.h stops at 1.1
+#endif
 #include <map>
 #include <set>
 #include <string>

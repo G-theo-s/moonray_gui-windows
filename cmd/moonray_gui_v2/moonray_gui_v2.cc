@@ -13,8 +13,14 @@
 #include <scene_rdl2/scene/rdl2/Camera.h>
 
 #include <algorithm>
+#include <cstdio>
+#include <pthread.h>
 #include <string>
 #include <vector>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace moonray_gui_v2 {
 
@@ -357,6 +363,18 @@ RaasGuiApplication::startRenderThread(void* me)
 
                 prevFrameTimestamp = currFrameTimestamp;
             }
+
+#ifdef _WIN32
+            if (!self->mViewport->isWindowOpen()) {
+                // The window is closed and any image was saved above on this thread. Tearing down a
+                // production scene (geometry, BVH, OpenImageIO's texture cache) block by block takes
+                // minutes on the Windows heap: end the process instead, as the moonray command does.
+                std::cout.flush();
+                std::cerr.flush();
+                std::fflush(nullptr);
+                ::TerminateProcess(::GetCurrentProcess(), EXIT_SUCCESS);
+            }
+#endif
 
             // not strictly necessary, but just to be thorough:
             self->mRenderGui->setContext(nullptr);

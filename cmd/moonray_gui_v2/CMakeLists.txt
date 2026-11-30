@@ -9,12 +9,17 @@ find_package(glfw3 REQUIRED)
 # subproject with MakeAvailable(). Note that imgui_SOURCE_DIR will be defined
 # after the Populate() call, and we can use it to reference the ImGui source
 # files and headers.
+if(MOONRAY_GUI_IMGUI_SOURCE_DIR)
+    # offline builds: an extracted copy of the same ImGui v1.92.6 release
+    set(imgui_SOURCE_DIR ${MOONRAY_GUI_IMGUI_SOURCE_DIR})
+else()
 include(FetchContent)
 FetchContent_Populate(imgui
     QUIET
     URL https://github.com/ocornut/imgui/archive/refs/tags/v1.92.6.tar.gz # v1.92.6
     URL_HASH SHA256=5b17c01f69545bde732b14936d89ce0f508adb83e8b56fa82448371845172bc3
 )
+endif()
 
 # If the target 'moonray_gui' already exists, create a new target 'moonray_gui_v2' so that
 # users have the option to use either version.
@@ -69,7 +74,7 @@ target_sources(${target}
 
 target_include_directories(${target} PRIVATE ${imgui_SOURCE_DIR})
 
-if (NOT IsDarwinPlatform)
+if (NOT IsDarwinPlatform AND NOT WIN32)
     set(PlatformSpecificLibs atomic dl)
 endif()
 
