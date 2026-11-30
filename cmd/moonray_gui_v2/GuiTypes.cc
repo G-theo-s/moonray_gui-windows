@@ -139,7 +139,8 @@ std::string getDescription(const Action action) {
 std::string getKeyName(const int& glfwKey)
 {
     // only key codes: mouse buttons and modifier bits are not keys (GLFW reports them as invalid)
-    const char* keyName = (glfwKey >= GLFW_KEY_SPACE && glfwKey <= GLFW_KEY_LAST) ? glfwGetKeyName(glfwKey, 0) : nullptr;
+    const bool isKey = glfwKey >= GLFW_KEY_SPACE && glfwKey <= GLFW_KEY_LAST;
+    const char* keyName = isKey ? glfwGetKeyName(glfwKey, 0) : nullptr;
     if (keyName != nullptr) {
         std::string result(keyName);
         std::transform(result.begin(), result.end(), result.begin(), ::toupper);
